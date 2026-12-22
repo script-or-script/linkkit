@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem in LINK KIT itself
+    url: https://github.com/script-or-script/linkkit/security/advisories/new
+    about: Report a vulnerability in the kit privately, not as a public issue.
+  - name: Authorised testing only
+    url: https://github.com/script-or-script/linkkit#authorised-testing-only
+    about: LINK KIT is an attack tool. Read the use terms before opening an issue.

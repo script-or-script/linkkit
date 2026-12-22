@@ -1,0 +1,87 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LINK KIT canary</title>
+<style>
+  html,body{margin:0;padding:0;background:#0b1016;color:#e7edf5;font-family:monospace}
+  .wrap{padding:20px}
+  .card{border:1px solid #2c3848;border-radius:12px;padding:16px;background:#111a24}
+  h1{font-size:18px;margin:0 0 10px;color:#ff8a4c;font-weight:bold}
+  .sub{font-size:13px;color:#9fb0c4;margin-bottom:12px;line-height:1.4}
+  pre{background:#0c131b;border:1px solid #24303f;border-radius:8px;padding:12px;
+      font-size:12px;line-height:1.5;white-space:pre-wrap;word-break:break-word;margin:0;color:#cfe0f2}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>LINK KIT canary</h1>
+    <div class="sub">If you can read this, the target app's WebView loaded content the tester controls.</div>
+    <pre id="out">probes pending...</pre>
+  </div>
+</div>
+<script>
+(function () {
+  var out = document.getElementById('out');
+  function say(s) { out.textContent += '\n' + s; }
+  function hit(ev, d) {
+    var i = new Image(1, 1);
+    i.src = '/hit?ev=' + encodeURIComponent(ev) + '&d=' + encodeURIComponent(d == null ? '' : String(d));
+  }
+
+  hit('loaded');
+  hit('js', '1');
+  say('loaded: ' + location.href);
+  say('ua: ' + navigator.userAgent);
+
+  // Objects injected by the hosting WebView (addJavascriptInterface). An empty
+  // iframe shares the engine's built-ins, so anything that is only on this
+  // window came from the app.
+  try {
+    var fr = document.createElement('iframe');
+    fr.style.display = 'none';
+    document.body.appendChild(fr);
+    var base = {};
+    for (var k in fr.contentWindow) { base[k] = 1; }
+    var found = [];
+    for (var k2 in window) {
+      if (base[k2]) { continue; }
+      if (/^\d+$/.test(k2)) { continue; } // window[0] is the hidden iframe itself
+      try {
+        var v = window[k2];
+        if (v !== null && typeof v === 'object') { found.push(k2); }
+      } catch (e) { }
+    }
+    say('bridges: ' + (found.join(', ') || '(none)'));
+    hit('bridges', found.join(','));
+  } catch (e) {
+    hit('bridges', 'error:' + e);
+  }
+
+  try { say('cookie: ' + (document.cookie || '(none)')); hit('cookie', document.cookie || ''); } catch (e) { }
+  try {
+    localStorage.setItem('linkkit', '1');
+    say('localStorage: ok');
+    hit('storage', 'local');
+  } catch (e) {
+    say('localStorage: blocked');
+    hit('storage', 'blocked');
+  }
+
+  // Does the hosting WebView hand intent:// to the system or just drop it?
+  setTimeout(function () {
+    say('navigating to intent:// ...');
+    hit('intent', 'sent');
+    try {
+      location.href = 'intent://example.com#Intent;action=android.intent.action.VIEW;end';
+    } catch (e) { }
+  }, 900);
+
+  var n = 0;
+  setInterval(function () { n++; hit('alive', String(n)); }, 1500);
+})();
+</script>
+</body>
+</html>

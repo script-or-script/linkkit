@@ -1,0 +1,14 @@
+out/
+*.jks
+*.keystore
+*.p12
+# The self-signed cert for 127.0.0.1 is a test fixture with a public password,
+# not a signing key: keep it in the tree.
+!app/assets/selfsigned.p12
+.idea/
+*.iml
+.gradle/
+local.properties
+arquivos-locais/
+_shots/
+_local/
